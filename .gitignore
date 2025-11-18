@@ -1,0 +1,39 @@
+# Rust
+target/
+**/*.rs.bk
+*.pdb
+Cargo.lock
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+sentinel.db*
+
+# Configuration
+sentinel.toml
+config.toml
+.env
+
+# Logs
+*.log
+logs/
+
+# Build artifacts
+dist/
+build/
+
+# Testing
+coverage/
+
+# Temporary files
+tmp/
+temp/

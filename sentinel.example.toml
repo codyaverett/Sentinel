@@ -1,0 +1,39 @@
+# Sentinel Configuration Example
+# Copy this file to sentinel.toml and customize for your environment
+
+[server]
+# Host to bind the server to
+host = "0.0.0.0"
+# Port to listen on
+port = 8080
+
+[database]
+# Database connection URL
+# SQLite example (default):
+url = "sqlite://./sentinel.db"
+# PostgreSQL example:
+# url = "postgresql://user:password@localhost/sentinel"
+
+# Maximum number of database connections
+max_connections = 5
+
+[processing]
+# Number of background worker threads for event processing
+worker_count = 4
+# Size of the event processing queue
+queue_size = 10000
+
+[retention]
+# Number of days to keep event data
+event_retention_days = 90
+# Number of days to keep resolved issues
+resolved_issue_retention_days = 30
+
+[security]
+# Secret key for signing tokens (CHANGE THIS IN PRODUCTION!)
+secret_key = "change-me-in-production-use-a-long-random-string"
+
+# Allowed CORS origins (use specific domains in production)
+allowed_origins = ["*"]
+# Production example:
+# allowed_origins = ["https://yourdomain.com", "https://app.yourdomain.com"]

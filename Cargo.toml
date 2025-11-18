@@ -1,0 +1,79 @@
+[package]
+name = "sentinel"
+version = "0.1.0"
+edition = "2021"
+authors = ["Commander"]
+description = "A lightweight, self-hosted error tracking system"
+
+[dependencies]
+# Web Framework
+axum = { version = "0.7", features = ["multipart", "ws"] }
+tower = { version = "0.4", features = ["timeout", "limit"] }
+tower-http = { version = "0.5", features = ["fs", "trace", "cors", "compression-gzip"] }
+
+# Async Runtime
+tokio = { version = "1", features = ["full"] }
+futures = "0.3"
+
+# Database
+sea-orm = { version = "1.1", features = [
+    "sqlx-sqlite",
+    "sqlx-postgres",
+    "runtime-tokio-rustls",
+    "macros"
+] }
+sea-orm-migration = "1.1"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+uuid = { version = "1.0", features = ["v4", "serde"] }
+
+# Templating
+askama = { version = "0.12", features = ["with-axum"] }
+askama_axum = "0.4"
+
+# Authentication
+argon2 = "0.5"
+jsonwebtoken = "9"
+
+# Configuration
+config = "0.14"
+toml = "0.8"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Error Handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# HTTP Client (for SDK testing)
+reqwest = { version = "0.11", features = ["json"] }
+
+# Rate Limiting
+governor = "0.6"
+
+# Fingerprinting
+sha2 = "0.10"
+base64 = "0.21"
+
+# Environment
+dotenvy = "0.15"
+
+[dev-dependencies]
+tokio-test = "0.4"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+[[bin]]
+name = "sentinel"
+path = "src/main.rs"

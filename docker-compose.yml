@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  sentinel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - SENTINEL__DATABASE__URL=sqlite:///data/sentinel.db
+      - SENTINEL__SECURITY__SECRET_KEY=${SECRET_KEY:-development-secret-key}
+      - SENTINEL__SERVER__PORT=8080
+      - RUST_LOG=sentinel=info,tower_http=debug
+    volumes:
+      - sentinel-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Optional: PostgreSQL instead of SQLite for production
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=sentinel
+      - POSTGRES_PASSWORD=sentinel
+      - POSTGRES_DB=sentinel
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Uncomment to use PostgreSQL:
+  # sentinel-postgres:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "8081:8080"
+  #   environment:
+  #     - SENTINEL__DATABASE__URL=postgres://sentinel:sentinel@postgres/sentinel
+  #     - SENTINEL__SECURITY__SECRET_KEY=${SECRET_KEY:-development-secret-key}
+  #     - SENTINEL__SERVER__PORT=8080
+  #     - RUST_LOG=sentinel=debug
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   restart: unless-stopped
+
+volumes:
+  sentinel-data:
+  postgres-data:
