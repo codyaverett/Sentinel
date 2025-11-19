@@ -36,10 +36,19 @@ async fn main() -> Result<()> {
     tracing::info!("Database: {}", config.database.url);
 
     // Initialize database connection pool
-    let db = database::connect(&config.database.url).await?;
-    
+    let db = database::connect(&config.database.url).await
+        .map_err(|e| anyhow::anyhow!("Database connection failed: {}", e))?;
+
     // Run database migrations
-    database::migrate(&db).await?;
+    database::migrate(&db).await
+        .map_err(|e| anyhow::anyhow!("Database migration failed: {}", e))?;
+
+    // Seed development data if requested
+    if std::env::var("SEED_DB").is_ok() {
+        tracing::info!("SEED_DB environment variable detected, seeding database...");
+        database::seed_development_data(&db).await
+            .map_err(|e| anyhow::anyhow!("Database seeding failed: {}", e))?;
+    }
 
     // Create processing channel
     let (event_tx, event_rx) = tokio::sync::mpsc::channel(config.processing.queue_size);
